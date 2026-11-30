@@ -147,10 +147,18 @@ public class ScheduleService {
                 () -> new IllegalArgumentException("없는 일정입니다.")
         );
 
+        if(request.getAuthor() == null || request.getAuthor().isBlank()){
+            throw new IllegalArgumentException("작성자 명을 입력하세요.");
+        }
+        if(request.getPassword() == null || request.getPassword().isBlank()){
+            throw new IllegalArgumentException("비밀번호 를 입력하세요.");
+        }
+
         // 비밀번호가 일치하지 않으면 예외 발생
         if(!Objects.equals(request.getPassword(), request.getPassword())){
             throw new IllegalArgumentException("비밀번호가 일치하지 않습니다.");
         }
+
 
         // 사용자 입력 검증
         if(request.getTitle() == null || request.getTitle().isBlank()){
@@ -159,12 +167,6 @@ public class ScheduleService {
             throw new IllegalArgumentException("제목은 최대 30자까지 입력할 수 있습니다.");
         }
 
-        if(request.getAuthor() == null || request.getAuthor().isBlank()){
-            throw new IllegalArgumentException("작성자 명을 입력하세요.");
-        }
-        if(request.getPassword() == null || request.getPassword().isBlank()){
-            throw new IllegalArgumentException("비밀번호 를 입력하세요.");
-        }
 
         // 일정의 제목과 작성자명 수정
         schedule.updateSchedule(request.getTitle(), request.getAuthor());
