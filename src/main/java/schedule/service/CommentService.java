@@ -38,6 +38,19 @@ public class CommentService {
             throw new IllegalArgumentException("댓글은 최대 10개까지 작성할 수 있습니다.");
         }
 
+        // 댓글입력 사용자 검증
+        if(request.getContent() == null || request.getContent().isBlank()){
+            throw new IllegalArgumentException("댓글을 작성해주세요.");
+        }else if(request.getContent().length() > 100){
+            throw new IllegalArgumentException("댓글은 최대 100자까지 입력할 수 있습니다.");
+        }
+        if(request.getAuthor() == null || request.getAuthor().isBlank()){
+            throw new IllegalArgumentException("작성자 명을 입력하세요.");
+        }
+        if(request.getPassword() == null || request.getPassword().isBlank()){
+            throw new IllegalArgumentException("비밀번호 를 입력하세요.");
+        }
+
         Comment comment = new Comment(
                 request.getContent(),
                 request.getAuthor(),

@@ -24,6 +24,27 @@ public class ScheduleService {
     // 일정 생성 메서드 및 트랜잭션 적용
     @Transactional
     public CreateScheduleResponse createSchedule(CreateScheduleRequest request){
+
+        // 사용자 입력 검증
+        if(request.getTitle() == null || request.getTitle().isBlank()){
+            throw new IllegalArgumentException("제목을 입력해주세요.");
+        }else if(request.getTitle().length() > 30){
+            throw new IllegalArgumentException("제목은 최대 30자까지 입력할 수 있습니다.");
+        }
+
+        if(request.getContent() == null || request.getContent().isBlank()){
+            throw new IllegalArgumentException("내용을 입력해주세요.");
+        }else if(request.getContent().length() > 200){
+            throw new IllegalArgumentException("내용은 최대 200자까지 입력할 수 있습니다.");
+        }
+
+        if(request.getAuthor() == null || request.getAuthor().isBlank()){
+            throw new IllegalArgumentException("작성자 명을 입력하세요.");
+        }
+        if(request.getPassword() == null || request.getPassword().isBlank()){
+            throw new IllegalArgumentException("비밀번호 를 입력하세요.");
+        }
+
         // Request DTO에서 전달받은 데이터로 Schedule 객체 생성
         Schedule schedule = new Schedule(
                 request.getTitle(),
@@ -125,10 +146,26 @@ public class ScheduleService {
         Schedule schedule = scheduleRepository.findById(id).orElseThrow(
                 () -> new IllegalArgumentException("없는 일정입니다.")
         );
+
         // 비밀번호가 일치하지 않으면 예외 발생
-        if(!Objects.equals(request.getPassword(), schedule.getPassword())){
+        if(!Objects.equals(request.getPassword(), request.getPassword())){
             throw new IllegalArgumentException("비밀번호가 일치하지 않습니다.");
         }
+
+        // 사용자 입력 검증
+        if(request.getTitle() == null || request.getTitle().isBlank()){
+            throw new IllegalArgumentException("제목을 입력해주세요.");
+        }else if(request.getTitle().length() > 30){
+            throw new IllegalArgumentException("제목은 최대 30자까지 입력할 수 있습니다.");
+        }
+
+        if(request.getAuthor() == null || request.getAuthor().isBlank()){
+            throw new IllegalArgumentException("작성자 명을 입력하세요.");
+        }
+        if(request.getPassword() == null || request.getPassword().isBlank()){
+            throw new IllegalArgumentException("비밀번호 를 입력하세요.");
+        }
+
         // 일정의 제목과 작성자명 수정
         schedule.updateSchedule(request.getTitle(), request.getAuthor());
         return new UpdateScheduleResponse(
@@ -149,10 +186,17 @@ public class ScheduleService {
                 // 일정이 존재하지 않으면 예외 발생
                 () -> new IllegalArgumentException("없는 일정입니다.")
         );
+
+        // 사용자 입력 검증
+        if(request.getPassword() == null || request.getPassword().isBlank()){
+            throw new IllegalArgumentException("비밀번호 를 입력하세요.");
+        }
+
         // 비밀번호가 일치하지 않으면 예외 발생
         if(!Objects.equals(request.getPassword(), schedule.getPassword())){
             throw new IllegalArgumentException(("비밀번호가 일치하지 않습니다."));
         }
+
         // Repository를 통해 일정 삭제
         scheduleRepository.deleteById(id);
     }
