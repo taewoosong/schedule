@@ -155,7 +155,7 @@ public class ScheduleService {
         }
 
         // 비밀번호가 일치하지 않으면 예외 발생
-        if(!Objects.equals(request.getPassword(), request.getPassword())){
+        if(!Objects.equals(request.getPassword(), schedule.getPassword())){
             throw new IllegalArgumentException("비밀번호가 일치하지 않습니다.");
         }
 
