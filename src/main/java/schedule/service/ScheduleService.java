@@ -4,7 +4,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import schedule.dto.*;
+import schedule.entity.Comment;
 import schedule.entity.Schedule;
+import schedule.repository.CommentRepository;
 import schedule.repository.ScheduleRepository;
 
 import java.util.ArrayList;
@@ -17,6 +19,7 @@ import java.util.Objects;
 public class ScheduleService {
     // 생성자 주입을 통해 Repository 연결
     private final ScheduleRepository scheduleRepository;
+    private final CommentRepository commentRepository;
 
     // 일정 생성 메서드 및 트랜잭션 적용
     @Transactional
@@ -44,20 +47,40 @@ public class ScheduleService {
 
     // 단건 조회 메서드 및 읽기 전용 트랜잭션 적용
     @Transactional(readOnly = true)
-    public ChoiceScheduleResponse choiceScheduleResponse(Long scheduleId) {
+    public ChoiceScheduleDetailResponse choiceScheduleResponse(Long scheduleId) {
         // Repository를 통해 ID에 해당하는 일정 조회
         // 해당 일정이 존재하지 않으면 예외 발생
         Schedule schedule = scheduleRepository.findById(scheduleId).orElseThrow(
                 () -> new IllegalArgumentException("없는 일정입니다.")
         );
+
+        // DB에 저장된 전체 댓글을 List로 조회
+        List<Comment> comments = commentRepository.findAll();
+        // 해당 일정의 댓글만 필터링하고 응답 DTO 목록으로 변환
+        List<CreateCommentResponse> commentResponses = comments.stream()
+                // DB에 저장된 전체 댓글을 List로 조회
+                .filter(comment -> scheduleId.equals(comment.getScheduleId()))
+
+                // Comment Entity를 응답 DTO로 변환 (비밀번호 제외)
+                .map(comment -> new CreateCommentResponse(
+                        comment.getId(),
+                        comment.getContent(),
+                        comment.getAuthor(),
+                        comment.getScheduleId(),
+                        comment.getCreatedAt(),
+                        comment.getModifiedAt()
+                ))
+                .toList();
+
         // 조회된 Entity를 Response DTO로 변환하여 반환
-        return new ChoiceScheduleResponse(
+        return new ChoiceScheduleDetailResponse(
                 schedule.getId(),
                 schedule.getTitle(),
                 schedule.getContent(),
                 schedule.getAuthor(),
                 schedule.getCreatedAt(),
-                schedule.getModifiedAt()
+                schedule.getModifiedAt(),
+                commentResponses
         );
     }
 

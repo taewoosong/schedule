@@ -29,9 +29,9 @@ public class ScheduleController {
     // GET 요청을 통해 특정 일정 조회
     @GetMapping("/schedules/{Id}")
     // PathVariable을 사용하여 일정 ID 전달받기
-    public ResponseEntity<ChoiceScheduleResponse> choiceSchedule(@PathVariable Long Id){
+    public ResponseEntity<ChoiceScheduleDetailResponse> choiceSchedule(@PathVariable Long Id){
         // Service의 단건 조회 메서드 호출
-        ChoiceScheduleResponse choiceScheduleResponse = scheduleService.choiceScheduleResponse(Id);
+        ChoiceScheduleDetailResponse choiceScheduleResponse = scheduleService.choiceScheduleResponse(Id);
         // 조회 결과를 HTTP 상태 코드 200과 함께 반환
         return ResponseEntity.status(HttpStatus.OK).body(choiceScheduleResponse);
     }
